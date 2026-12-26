@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Raker TIM IT IPARI Bangkalan 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF6EC;
+    --card:#FFFFFF;
+    --orange:#FF8A3D;
+    --orange-soft:#FFB36B;
+    --peach:#FFE2C6;
+    --brown:#5A3E2B;
+    --muted:#9A7B66;
+    --shadow:0 12px 30px rgba(90,62,43,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Poppins',system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 10% 0%, #FFE9D2 0%, var(--bg) 55%, #FFF 100%);
+    color:var(--brown);
+    overflow:hidden;
+  }
+  .deck{position:relative;width:100vw;height:100vh;overflow:hidden;}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:5vh 6vw;opacity:0;transform:translateX(60px) scale(.98);
+    transition:opacity .45s ease, transform .45s ease;pointer-events:none;
+  }
+  .slide.active{opacity:1;transform:none;pointer-events:auto;}
+  .slide.left{transform:translateX(-60px) scale(.98);}
+
+  .kicker{font-size:1.1rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:1rem;}
+  h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800;line-height:1.05;text-align:center;}
+  h2{font-size:clamp(2rem,4.5vw,3.4rem);font-weight:800;text-align:center;margin-bottom:1.2rem;}
+  .sub{font-size:1.35rem;font-weight:400;color:var(--muted);text-align:center;margin-top:1rem;max-width:60ch;line-height:1.5;}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;width:100%;max-width:1200px;margin-top:2rem;}
+  .card{background:var(--card);border-radius:22px;padding:1.8rem 1.6rem;box-shadow:var(--shadow);border:2px solid #FFE9D6;transition:transform .25s ease;}
+  .card:hover{transform:translateY(-6px) rotate(-.5deg);}
+  .card .num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-soft));color:#fff;font-weight:800;font-size:1.1rem;margin-bottom:.8rem;}
+  .card h3{font-size:1.5rem;font-weight:700;margin-bottom:.4rem;}
+  .card p{font-size:1.05rem;color:var(--muted);line-height:1.45;}
+
+  .big-center{text-align:center;max-width:1100px;}
+  .tag{display:inline-block;background:var(--peach);color:var(--brown);padding:.5rem 1.2rem;border-radius:999px;font-weight:600;margin:.3rem;}
+
+  .controls{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);padding:8px 16px;border-radius:999px;box-shadow:var(--shadow);}
+  .controls button{border:none;background:linear-gradient(135deg,var(--orange),var(--orange-soft));color:#fff;font-family:inherit;font-weight:700;font-size:1rem;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;}
+  .controls button:disabled{opacity:.4;cursor:not-allowed;}
+  .controls .counter{font-weight:700;min-width:64px;text-align:center;color:var(--brown);}
+  .topbar{position:fixed;top:18px;right:22px;display:flex;gap:10px;z-index:50;}
+  .topbar button{border:none;background:#fff;color:var(--brown);font-family:inherit;font-weight:600;padding:.5rem .9rem;border-radius:12px;box-shadow:var(--shadow);cursor:pointer;}
+
+  /* Wheel */
+  .wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem;width:100%;max-width:1000px;}
+  .wheel-stage{position:relative;width:380px;height:380px;}
+  .wheel{width:100%;height:100%;border-radius:50%;border:12px solid #fff;box-shadow:0 20px 50px rgba(90,62,43,.25);transition:transform 4s cubic-bezier(.17,.67,.14,1);}
+  .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:30px solid var(--brown);filter:drop-shadow(0 4px 6px rgba(0,0,0,.2));z-index:5;}
+  .spin-btn{margin-top:-30px;z-index:6;border:none;background:linear-gradient(135deg,var(--orange),var(--orange-soft));color:#fff;font-family:inherit;font-weight:800;font-size:1.3rem;padding:.9rem 2.4rem;border-radius:999px;cursor:pointer;box-shadow:0 12px 26px rgba(255,138,61,.45);transition:transform .15s ease;}
+  .spin-btn:active{transform:scale(.95);}
+  .spin-btn:disabled{opacity:.6;cursor:wait;}
+
+  .result-box{min-height:110px;width:100%;max-width:760px;background:#fff;border-radius:22px;padding:1.4rem 1.6rem;box-shadow:var(--shadow);border:2px solid #FFE9D6;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.35rem;font-weight:600;line-height:1.4;transition:transform .3s ease, opacity .3s ease;}
+  .result-box.pop{transform:scale(1.04);}
+
+  /* Two-step stage */
+  .two-stage{display:flex;gap:2rem;align-items:center;justify-content:center;width:100%;max-width:1200px;margin-top:1rem;flex-wrap:wrap;}
+  .wheel-step{display:flex;flex-direction:column;align-items:center;gap:.8rem;position:relative;}
+  .step-label{font-weight:700;color:var(--brown);background:var(--peach);padding:.4rem 1rem;border-radius:999px;font-size:.95rem;}
+  .step-disabled{opacity:.45;pointer-events:none;filter:grayscale(.4);}
+
+  /* Profile card */
+  .profile-card{background:#fff;border-radius:26px;padding:1.6rem 2rem;box-shadow:var(--shadow);border:2px solid #FFE9D6;display:flex;flex-direction:column;align-items:center;gap:.8rem;min-width:260px;}
+  .profile-card img{width:160px;height:160px;object-fit:cover;border-radius:50%;border:6px solid var(--peach);box-shadow:0 8px 20px rgba(90,62,43,.15);background:#FFE9D6;}
+  .profile-card .name{font-size:1.6rem;font-weight:800;}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60;}
+  @media (max-width:900px){
+    .wheel-stage{width:280px;height:280px;}
+    .two-stage{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="big-center">
+      <div class="kicker">Rapat Kerja TIM IT</div>
+      <h1>HEART-TO-BLUEPRINT<br>2027</h1>
+      <div class="sub">Deep Connection · Fun Energy · Digital Strategy<br>IPARI Kemenag Bangkalan</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Tujuan & Aturan</div>
+      <h2>Safe Space</h2>
+      <div>
+        <span class="tag">Rahasia dijaga</span>
+        <span class="tag">Saling menghargai</span>
+        <span class="tag">No Judgment</span>
+        <span class="tag">Fokus solusi, bukan nyalahin</span>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="num">1</div><h3>Akrab Dulu</h3><p>Perkuat ikatan emosional tim.</p></div>
+        <div class="card"><div class="num">2</div><h3>Program 2027</h3><p>Susun Medsos IPARI Bangkalan.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 1 · Heartbound</div>
+      <h2>2026 Memory Lane</h2>
+      <div class="sub">Ceritakan pengalaman paling berkesan tahun 2026.<br>Bawa 1 foto/benda, cerita 2 menit.</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 1 · Heartbound</div>
+      <h2>Keluarga di Balik Layar</h2>
+      <div class="sub">Ceritakan peran keluarga yang menguatkan kerja di TIM IT.</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 1 · Heartbound</div>
+      <h2>Constructive Friction</h2>
+      <div class="sub">Curhat kendala di TIM IT.<br>Aturan: tanpa menyalahkan, fokus solusi.</div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 2 · Play & Reveal</div>
+      <h2>Karaoke Therapy 🎤</h2>
+      <div class="sub">Break and fun — lepas penat, nyanyi bareng!</div>
+    </div>
+  </section>
+
+  <!-- 7 TWO-STEP WHEEL -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 2 · Play & Reveal</div>
+      <h2>Digital Spill & Hot Seat</h2>
+      <div class="sub" style="margin-top:0;">Tahap 1: putar nama. Tahap 2: putar pertanyaan.</div>
+    </div>
+    <div class="two-stage">
+      <div class="wheel-step" id="step1">
+        <div class="step-label">1. Pilih Anggota</div>
+        <div class="wheel-stage">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheelName"></div>
+          <button class="spin-btn" id="spinName">PUTAR NAMA</button>
+        </div>
+        <div class="profile-card" id="profileCard" style="display:none;">
+          <img id="profileImg" src="" alt="" />
+          <div class="name" id="profileName"></div>
+        </div>
+      </div>
+      <div class="wheel-step" id="step2">
+        <div class="step-label">2. Pilih Pertanyaan</div>
+        <div class="wheel-stage">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheelQuestion"></div>
+          <button class="spin-btn" id="spinQuestion" disabled>PUTAR PERTANYAAN</button>
+        </div>
+        <div class="result-box" id="resultQuestion">Nama dulu, lalu pertanyaan 🎲</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 2 · Play & Reveal</div>
+      <h2>Unlocked Confession</h2>
+      <div class="sub">Buka fakta unik / bakat terpendam / rahasia ringan.</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 2 · Play & Reveal</div>
+      <h2>Recharge & Refresh ☕</h2>
+      <div class="sub">Istirahat sebentar. Kopi, snack, musik.</div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 3 · Digital Blueprint</div>
+      <h2>Vision Sprint Medsos 2027</h2>
+      <div class="cards">
+        <div class="card"><h3>Platform</h3><p>IG, TikTok, FB, YouTube, WA Channel</p></div>
+        <div class="card"><h3>Pilar Konten</h3><p>Edukasi · Kegiatan · Profil Penyuluh · Relatable</p></div>
+        <div class="card"><h3>Format</h3><p>Reels · Carousel · Live · Podcast mini</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Zona 3 · Digital Blueprint</div>
+      <h2>Action Plan & Pledge</h2>
+      <div class="cards">
+        <div class="card"><div class="num">✓</div><h3>Kalender Konten</h3><p>Timeline 2027.</p></div>
+        <div class="card"><div class="num">✓</div><h3>PIC</h3><p>Ide · Shooting · Editing · Admin · Analitik</p></div>
+        <div class="card"><div class="num">✓</div><h3>Komitmen</h3><p>Tanda tangan bersama.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="big-center">
+      <div class="kicker">Closing</div>
+      <h2>Appreciation Circle</h2>
+      <div class="sub">Sebutkan 1 hal positif tentang teman di sebelahmu.<br>Foto bersama + karaoke penutup 🎉</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="topbar">
+  <button id="fsBtn">⛶ Fullscreen</button>
+</div>
+
+<div class="controls">
+  <button id="prevBtn">← Sebelumnya</button>
+  <div class="counter" id="counter">1 / 12</div>
+  <button id="nextBtn">Berikutnya →</button>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ====================== DATA ====================== */
+const MEMBERS = [
+  { name: "Samsul",  photo: "photos/samsul.jpg"  },
+  { name: "Intan",   photo: "photos/intan.jpg"   },
+  { name: "Mustain", photo: "photos/mustain.jpg" },
+  { name: "Nisman",  photo: "photos/nisman.jpg"  },
+  { name: "Khoirul", photo: "photos/khoirul.jpg" },
+  { name: "Faizal",  photo: "photos/faizal.jpg"  },
+  { name: "Anik",    photo: "photos/anik.jpg"    }
+];
+
+const QUESTIONS = [
+  "Siapa anggota tim yang paling sering bikin ketawa?",
+  "Kalau TIM IT jadi band, siapa main alat apa?",
+  "Apa kebiasaan kecil yang paling kamu syukuri dari tim ini?",
+  "Kalau bisa ganti satu hal di tim, apa itu?",
+  "Siapa yang paling jago diem-diem kerja?",
+  "Apa lagu yang cocok jadi soundtrack TIM IT?",
+  "Siapa yang paling cepat panik kalau ada masalah?",
+  "Kalau TIM IT punya motto, apa motto-nya?",
+  "Fakta unik apa tentang kamu yang belum diketahui tim?",
+  "Apa bakat terpendam yang jarang kamu tunjukkan?",
+  "Apa hal yang paling bikin bangga jadi bagian TIM IT?",
+  "Kalau jadi konten medsos, kamu konten apa?"
+];
+
+/* ====================== SLIDE NAV ====================== */
+const slides = document.querySelectorAll('.slide');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('counter');
+let idx = 0;
+
+function show(i){
+  slides.forEach((s,n)=>{
+    s.classList.toggle('active', n===i);
+    s.classList.toggle('left', n<i);
+  });
+  idx = i;
+  counter.textContent = `${i+1} / ${slides.length}`;
+  prevBtn.disabled = i===0;
+  nextBtn.disabled = i===slides.length-1;
+}
+prevBtn.onclick = ()=> idx>0 && show(idx-1);
+nextBtn.onclick = ()=> idx<slides.length-1 && show(idx+1);
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') nextBtn.click();
+  if(e.key==='ArrowLeft') prevBtn.click();
+});
+show(0);
+
+document.getElementById('fsBtn').onclick = ()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+};
+
+/* ====================== WHEELS ====================== */
+const COLORS = ['#FF8A3D','#FFB36B','#FFD29D','#FF9F68','#FFC38B','#FFA45C','#FFD9B0','#FFB36B'];
+
+function buildWheel(el, items, isMembers){
+  const step = 360 / items.length;
+  const stops = items.map((_,i)=>{
+    const c = COLORS[i % COLORS.length];
+    return `${c} ${i*step}deg ${(i+1)*step}deg`;
+  }).join(',');
+  el.style.background = `conic-gradient(${stops})`;
+  // optional labels overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;';
+  el.parentElement.appendChild(overlay);
+  // label text around wheel (dibuat lewat SVG supaya rapi)
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 200 200');
+  svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;';
+  const textItems = items.map((it,i)=>{
+    const label = isMembers ? it.name : `Q${i+1}`;
+    const angle = (i * step) + step/2;
+    const rad = (angle - 90) * Math.PI/180;
+    const r = 70;
+    const x = 100 + r*Math.cos(rad);
+    const y = 100 + r*Math.sin(rad);
+    return `<text x="${x}" y="${y}" fill="#fff" font-family="Poppins" font-weight="700" font-size="8" text-anchor="middle" dominant-baseline="middle" transform="rotate(${angle} ${x} ${y})">${label}</text>`;
+  }).join('');
+  svg.innerHTML = `<g>${textItems}</g>`;
+  el.parentElement.appendChild(svg);
+}
+
+buildWheel(document.getElementById('wheelName'), MEMBERS, true);
+buildWheel(document.getElementById('wheelQuestion'), QUESTIONS, false);
+
+/* ====================== TWO-STEP SPIN ====================== */
+let nameRotation = 0, questionRotation = 0;
+let spinningName = false, spinningQuestion = false;
+let selectedMember = null;
+
+const spinNameBtn = document.getElementById('spinName');
+const spinQBtn = document.getElementById('spinQuestion');
+const profileCard = document.getElementById('profileCard');
+const profileImg = document.getElementById('profileImg');
+const profileName = document.getElementById('profileName');
+const resultQ = document.getElementById('resultQuestion');
+
+spinNameBtn.onclick = ()=>{
+  if(spinningName) return;
+  spinningName = true;
+  spinNameBtn.disabled = true;
+  spinQBtn.disabled = true;
+  profileCard.style.display = 'none';
+  resultQ.textContent = "Memutar nama...";
+  resultQ.classList.remove('pop');
+
+  const step = 360 / MEMBERS.length;
+  const chosen = Math.floor(Math.random() * MEMBERS.length);
+  const extra = 5 + Math.floor(Math.random()*3);
+  const target = nameRotation + extra*360 + (360 - (chosen*step + step/2));
+  nameRotation = target;
+  document.getElementById('wheelName').style.transform = `rotate(${target}deg)`;
+
+  setTimeout(()=>{
+    selectedMember = MEMBERS[chosen];
+    profileImg.src = selectedMember.photo;
+    profileImg.onerror = ()=>{ profileImg.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="%23FFE2C6"/><text x="50%" y="50%" font-size="14" text-anchor="middle" fill="%235A3E2B">Foto belum ada</text></svg>'; };
+    profileName.textContent = selectedMember.name;
+    profileCard.style.display = 'flex';
+    resultQ.textContent = `Sekarang putar pertanyaan untuk ${selectedMember.name} 🎲`;
+    resultQ.classList.add('pop');
+    burstConfetti();
+    spinningName = false;
+    spinNameBtn.disabled = false;
+    spinQBtn.disabled = false;
+  }, 4200);
+};
+
+spinQBtn.onclick = ()=>{
+  if(spinningQuestion) return;
+  spinningQuestion = true;
+  spinQBtn.disabled = true;
+  resultQ.classList.remove('pop');
+  resultQ.textContent = "Memutar pertanyaan...";
+
+  const step = 360 / QUESTIONS.length;
+  const chosen = Math.floor(Math.random() * QUESTIONS.length);
+  const extra = 5 + Math.floor(Math.random()*3);
+  const target = questionRotation + extra*360 + (360 - (chosen*step + step/2));
+  questionRotation = target;
+  document.getElementById('wheelQuestion').style.transform = `rotate(${target}deg)`;
+
+  setTimeout(()=>{
+    resultQ.textContent = `${selectedMember ? selectedMember.name + " → " : ""}${QUESTIONS[chosen]}`;
+    resultQ.classList.add('pop');
+    burstConfetti();
+    spinningQuestion = false;
+    spinQBtn.disabled = false;
+    // Reset nama untuk ronde berikutnya
+    spinNameBtn.disabled = false;
+  }, 4200);
+};
+
+/* ====================== CONFETTI ====================== */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let pieces = [];
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+function burstConfetti(){
+  const colors = ['#FF8A3D','#FFB36B','#FFD29D','#FF9F68','#FFE2C6','#5A3E2B'];
+  for(let i=0;i<120;i++){
+    pieces.push({
+      x: canvas.width/2 + (Math.random()-0.5)*240,
+      y: canvas.height/2 + (Math.random()-0.5)*120,
+      vx: (Math.random()-0.5)*12,
+      vy: (Math.random()-1)*14,
+      size: 6 + Math.random()*8,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      rot: Math.random()*Math.PI,
+      vr: (Math.random()-0.5)*0.3,
+      life: 120
+    });
+  }
+}
+
+function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  pieces.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vr; p.life--;
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    ctx.restore();
+  });
+  pieces = pieces.filter(p=> p.life>0 && p.y < canvas.height+40);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
